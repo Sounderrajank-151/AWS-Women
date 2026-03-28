@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Women's Daily Routine Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #f4a7b9;
+      --color-accent: #f9c8d4;
+      --color-bg: #fff5f7;
+      --color-text: #5a3e4b;
+      --color-card: #ffffff;
+      --radius: 16px;
+      --shadow: 0 4px 24px rgba(244,167,185,0.25);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', system-ui, sans-serif; background: var(--color-bg); color: var(--color-text); min-height: 100vh; padding: 2rem 1rem 4rem; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    header h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; color: var(--color-text); letter-spacing: -0.5px; }
+    header h1 span { color: var(--color-primary); }
+    header p { margin-top: 0.5rem; font-size: 1rem; color: #9e7a8a; font-weight: 300; }
+    .tone-buttons { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .tone-btn { padding: 0.6rem 1.5rem; border: none; border-radius: 50px; background: var(--color-primary); color: #fff; font-family: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; box-shadow: 0 2px 10px rgba(244,167,185,0.4); }
+    .tone-btn:hover { background: #e91e63; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(233,30,99,0.3); }
+    .tone-btn.active { background: #e91e63; box-shadow: 0 4px 16px rgba(233,30,99,0.4); transform: translateY(-1px); }
+    .routine-card { max-width: 560px; margin: 0 auto 3.5rem; background: var(--color-card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem 2rem 2.25rem; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .routine-card h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--color-text); text-align: center; }
+    .routine-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+    .routine-card ul li { background: var(--color-bg); border-radius: 10px; padding: 0.6rem 1rem; font-size: 0.92rem; font-weight: 400; line-height: 1.5; border-left: 3px solid var(--color-primary); }
+    .fallback-msg { text-align: center; color: #9e7a8a; font-style: italic; }
+    .section-title { text-align: center; font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--color-text); }
+    .tod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .tod-card { background: var(--color-card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
+    .tod-card:hover { transform: translateY(-5px); box-shadow: 0 10px 36px rgba(244,167,185,0.35); }
+    .tod-card img { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .tod-card-body { padding: 1.25rem 1.25rem 1.5rem; }
+    .tod-card-body h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .view-btn { padding: 0.45rem 1.2rem; border: 2px solid var(--color-primary); border-radius: 50px; background: transparent; color: var(--color-primary); font-family: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s; }
+    .view-btn:hover { background: var(--color-primary); color: #fff; }
+    .tod-description { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.4s ease, margin-top 0.3s ease; opacity: 0; font-size: 0.88rem; line-height: 1.65; color: #7a5a68; }
+    .tod-description.visible { max-height: 200px; opacity: 1; margin-top: 0.85rem; }
+    #test-results { display: none; }
+    @media (max-width: 600px) { .tod-grid { grid-template-columns: 1fr; } .tone-buttons { gap: 0.5rem; } .tone-btn { padding: 0.55rem 1.1rem; font-size: 0.88rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Women's <span>Daily Routine</span> &#127800;</h1>
+    <p>Choose your tone and own your day</p>
+  </header>
+  <div class="tone-buttons">
+    <button class="tone-btn" data-tone="normal">Normal</button>
+    <button class="tone-btn" data-tone="emotional">Emotional</button>
+    <button class="tone-btn" data-tone="motivational">Motivational</button>
+  </div>
+  <div class="routine-card" id="routine-card"></div>
+  <h2 class="section-title">Your Day, Hour by Hour &#10024;</h2>
+  <div class="tod-grid">
+    <div class="tod-card">
+      <img src="https://source.unsplash.com/400x250/?morning,sunrise" alt="Morning" loading="lazy" />
+      <div class="tod-card-body">
+        <h3>Morning &#127749;</h3>
+        <button class="view-btn" data-target="desc-morning">View</button>
+        <p class="tod-description" id="desc-morning">She wakes up before the world stirs, splashes cold water on her face, and brews her first cup of tea. The morning belongs to her — quiet, intentional, and full of possibility.</p>
+      </div>
+    </div>
+    <div class="tod-card">
+      <img src="https://source.unsplash.com/400x250/?work,desk" alt="Afternoon" loading="lazy" />
+      <div class="tod-card-body">
+        <h3>Afternoon &#9728;&#65039;</h3>
+        <button class="view-btn" data-target="desc-afternoon">View</button>
+        <p class="tod-description" id="desc-afternoon">The afternoon is a balancing act — meetings, deadlines, and a quick lunch eaten between tasks. She navigates it all with quiet determination, one step at a time.</p>
+      </div>
+    </div>
+    <div class="tod-card">
+      <img src="https://source.unsplash.com/400x250/?evening,sunset" alt="Evening" loading="lazy" />
+      <div class="tod-card-body">
+        <h3>Evening &#127750;</h3>
+        <button class="view-btn" data-target="desc-evening">View</button>
+        <p class="tod-description" id="desc-evening">As the sun dips low, she transitions from professional to nurturer. Dinner is made with love, conversations happen, and the pace finally slows to something human.</p>
+      </div>
+    </div>
+    <div class="tod-card">
+      <img src="https://source.unsplash.com/400x250/?night,relaxing" alt="Night" loading="lazy" />
+      <div class="tod-card-body">
+        <h3>Night &#127769;</h3>
+        <button class="view-btn" data-target="desc-night">View</button>
+        <p class="tod-description" id="desc-night">The night is hers again. She reads, reflects, or simply breathes. She reviews the day not with judgment, but with grace — and drifts to sleep knowing she gave her best.</p>
+      </div>
+    </div>
+  </div>
+  <div id="test-results"></div>
+  <script src="https://cdn.jsdelivr.net/npm/fast-check@3/lib/bundle/fast-check.min.js"></script>
+  <script>
+    var routines = {
+      normal: { title: "Your Normal Day Routine \uD83C\uDF38", items: ["Wake up at 6:30 AM \u2600\uFE0F","Drink a glass of water \uD83D\uDCA7","Morning skincare routine \u2728","Have a balanced breakfast \uD83E\uDD63","Plan your top 3 priorities \uD83D\uDCDD","Take short breaks every 90 mins \u23F0","Prepare a nourishing lunch \uD83E\uDD57","Evening walk or light movement \uD83D\uDEB6\u200D\u2640\uFE0F","Wind down with reading \uD83D\uDCD6","Lights out by 10:30 PM \uD83C\uDF19"] },
+      emotional: { title: "Your Emotional Care Routine \uD83D\uDC97", items: ["5 deep breaths before getting up \uD83C\uDF2C\uFE0F","Write 3 things you're grateful for \uD83D\uDE4F","Allow yourself to feel without judgment \uD83D\uDCAD","Reach out to someone you trust \uD83D\uDCDE","Eat something warm and comforting \uD83C\uDF75","Take a slow walk in fresh air \uD83C\uDF3F","Listen to music that matches your mood \uD83C\uDFB5","One small act of self-kindness \uD83D\uDEC1","Journal your thoughts before bed \uD83D\uDCD3","Remind yourself: this feeling will pass \uD83C\uDF08"] },
+      motivational: { title: "Your Power Day Routine \uD83D\uDCAA", items: ["Rise early \u2014 own the morning \uD83C\uDF05","Hydrate and fuel your body with intention \uD83D\uDCA7","Affirm: I am capable, strong, and ready \uD83D\uDD25","Tackle your hardest task first \uD83C\uDFAF","Celebrate every small win today \uD83C\uDFC6","Move your body with energy and purpose \uD83C\uDFC3\u200D\u2640\uFE0F","Learn one new thing \uD83D\uDCDA","Connect with someone who inspires you \uD83E\uDD1D","Reflect on how far you've come \uD83C\uDF1F","Sleep knowing you showed up fully \uD83D\uDE34"] }
+    };
+    var card = document.getElementById('routine-card');
+    var buttons = document.querySelectorAll('.tone-btn');
+    function showRoutine(tone) {
+      var currentCard = document.getElementById('routine-card');
+      var data = routines[tone];
+      buttons.forEach(function(btn) { btn.classList.toggle('active', btn.dataset.tone === tone); });
+      if (!data) { currentCard.innerHTML = '<p class="fallback-msg">Routine not found. Please select a valid tone.</p>'; return; }
+      currentCard.innerHTML = '<h2>' + data.title + '</h2><ul>' + data.items.map(function(item) { return '<li>' + item + '</li>'; }).join('') + '</ul>';
+      currentCard.style.animation = 'none';
+      void currentCard.offsetHeight;
+      currentCard.style.animation = '';
+    }
+    buttons.forEach(function(btn) { btn.addEventListener('click', function() { showRoutine(btn.dataset.tone); }); });
+    showRoutine('normal');
+    document.querySelectorAll('.view-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var desc = document.getElementById(btn.dataset.target);
+        var isVisible = desc.classList.contains('visible');
+        desc.classList.toggle('visible', !isVisible);
+        btn.textContent = isVisible ? 'View' : 'Hide';
+      });
+    });
+    window.addEventListener('load', function() {
+      if (typeof fc === 'undefined') { console.warn('fast-check not loaded'); return; }
+      console.group('%c Property-Based Tests', 'color:#e91e63;font-weight:bold');
+      try {
+        fc.assert(fc.property(fc.constantFrom("normal","emotional","motivational"), function(tone) {
+          showRoutine(tone);
+          var html = document.getElementById('routine-card').innerHTML;
+          return html.includes(routines[tone].title) && routines[tone].items.every(function(item) { return html.includes(item); });
+        }), { numRuns: 100 });
+        console.log('%c PASS Property 1: Correct routine rendered for any valid tone', 'color:green');
+      } catch(e) { console.error('FAIL Property 1:', e.message); }
+      try {
+        fc.assert(fc.property(fc.constantFrom("normal","emotional","motivational"), function(tone) {
+          showRoutine(tone);
+          var btns = document.querySelectorAll('.tone-btn');
+          var active = Array.from(btns).filter(function(b) { return b.classList.contains("active"); });
+          return active.length === 1 && active[0].dataset.tone === tone;
+        }), { numRuns: 100 });
+        console.log('%c PASS Property 2: Exactly one active button after tone selection', 'color:green');
+      } catch(e) { console.error('FAIL Property 2:', e.message); }
+      try {
+        Object.entries(routines).forEach(function(entry) {
+          console.assert(typeof entry[1].title === "string" && entry[1].title.length > 0);
+          console.assert(Array.isArray(entry[1].items) && entry[1].items.length > 0);
+        });
+        console.log('%c PASS Property 3: Routine data structural integrity', 'color:green');
+      } catch(e) { console.error('FAIL Property 3:', e.message); }
+      console.groupEnd();
+      showRoutine('normal');
+    });
+  </script>
+</body>
+</html>
